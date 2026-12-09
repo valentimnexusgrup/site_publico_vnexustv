@@ -1,6 +1,6 @@
 import "server-only";
 import QRCode from "qrcode";
-import { BADGES, CODIGO_DOWNLOADER, SITE_URL, TEMPOS_CAPITULOS, VIDEOS } from "@/config/site";
+import { BADGES, CODIGO_DOWNLOADER, SITE_HOST, SITE_URL, TEMPOS_CAPITULOS, VIDEOS } from "@/config/site";
 import type { Forma, Plataforma, VersaoPlataforma } from "@/lib/api";
 import { DEVS, LOJA_POR_PLATAFORMA } from "@/lib/devs";
 import { dic } from "@/lib/arte";
@@ -95,7 +95,7 @@ export async function montarCartoes(versoes: VersaoPlataforma[]): Promise<Cartao
         const alvo = d.k === "fire" ? "firetv" : "android";
         c.codigo = CODIGO_DOWNLOADER
           ? { rotulo: "Código VNEXUS no Downloader", valor: CODIGO_DOWNLOADER, nota: "código definido na publicação", url: false }
-          : { rotulo: "Endereço no Downloader", valor: `vnexustec.com.br/baixar/${alvo}`, nota: "digite este endereço no app Downloader", url: true };
+          : { rotulo: "Endereço no Downloader", valor: `${SITE_HOST}/baixar/${alvo}`, nota: "digite este endereço no app Downloader", url: true };
       }
       c.botoes = formasValidas.map((f): Botao => {
         if (f.tipo === "arquivo") {

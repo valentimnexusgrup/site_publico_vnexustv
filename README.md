@@ -1,6 +1,6 @@
 # Site VNEXUS TV
 
-Site público de download do VNEXUS TV — https://vnexustec.com.br
+Site público de download do VNEXUS TV — https://vnexustv.vnexustec.com.br
 
 - Next.js (App Router) + TypeScript, hospedado na Vercel. Sem banco e sem chaves.
 - Versões e planos vêm do painel (`https://admintv.vnexustec.com.br/api/publico/versoes` e `/planos`), revalidados a cada 60 s.

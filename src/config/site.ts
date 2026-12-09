@@ -1,6 +1,8 @@
 // Configuração pública do site (sem segredos).
 
-export const SITE_URL = "https://vnexustec.com.br";
+/** Domínio oficial do site. vnexustec.com.br (sem "vnexustv.") é o site da empresa Vnexus Tec, outro projeto. */
+export const SITE_HOST = "vnexustv.vnexustec.com.br";
+export const SITE_URL = `https://${SITE_HOST}`;
 export const PAINEL_URL = "https://admintv.vnexustec.com.br";
 export const API_VERSOES = `${PAINEL_URL}/api/publico/versoes`;
 export const API_PLANOS = `${PAINEL_URL}/api/publico/planos`;
@@ -10,7 +12,7 @@ export const SUP = "(91) 9 8616-1990";
 export const WA = "https://wa.me/5591986161990?text=" + encodeURIComponent("Olá! Vim pelo app VNEXUS TV.");
 
 /**
- * Código do app Downloader (AFTVnews) que aponta para https://vnexustec.com.br/baixar/firetv.
+ * Código do app Downloader (AFTVnews) que aponta para https://vnexustv.vnexustec.com.br/baixar/firetv.
  * Enquanto estiver vazio, o site mostra o endereço curto no lugar do código.
  */
 export const CODIGO_DOWNLOADER = "";
