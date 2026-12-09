@@ -1,0 +1,22 @@
+# documentos locais (nunca vão para o GitHub)
+docs/
+CLAUDE.md
+.claude/
+
+# dependências e build
+node_modules/
+.next/
+out/
+build/
+*.tsbuildinfo
+next-env.d.ts
+
+# ambiente
+.env
+.env*.local
+.vercel
+
+# sistema
+.DS_Store
+Thumbs.db
+npm-debug.log*

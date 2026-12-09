@@ -1,0 +1,68 @@
+import "server-only";
+import { API_PLANOS, API_VERSOES } from "@/config/site";
+import { DEMO_PLANOS, DEMO_VERSOES } from "@/lib/demo";
+
+export type Plataforma = "android" | "firetv" | "webos" | "tizen" | "ios";
+export type TipoForma = "arquivo" | "loja_oficial" | "testflight" | "app_web" | "link_externo";
+
+export type Forma = {
+  tipo: TipoForma;
+  rotulo: string;
+  url: string | null;
+  tutorial: string | null;
+  imagem: string | null;
+  principal?: boolean;
+};
+
+export type VersaoPlataforma = {
+  plataforma: Plataforma;
+  nome: string;
+  forma_principal: TipoForma;
+  disponivel: boolean;
+  mensagem: string | null;
+  versao: string | null;
+  codigo_build: number | null;
+  notas: string | null;
+  publicada_em: string | null;
+  tamanho: number | null;
+  sha256: string | null;
+  link: string;
+  formas: Forma[];
+};
+
+export type Plano = { id: string; nome: string; preco: number; dias: number; telas: number };
+
+/** Modo demonstração (só para comparar com o protótipo em desenvolvimento): VX_DEMO=1. */
+const DEMO = process.env.VX_DEMO === "1";
+
+/**
+ * Durante o build (ou em desenvolvimento) uma falha vira "sem dados".
+ * Em produção, uma falha na revalidação lança erro: o Next mantém a última página boa (ISR).
+ */
+function falhaSegura(): boolean {
+  return process.env.NEXT_PHASE === "phase-production-build" || process.env.NODE_ENV !== "production";
+}
+
+async function lerJson(url: string): Promise<unknown | null> {
+  try {
+    const r = await fetch(url, { next: { revalidate: 60 } });
+    if (r.status === 404) return null; // rota ainda não existe
+    if (!r.ok) throw new Error(`HTTP ${r.status}`);
+    return await r.json();
+  } catch (e) {
+    if (falhaSegura()) return null;
+    throw e;
+  }
+}
+
+export async function lerVersoes(): Promise<VersaoPlataforma[]> {
+  if (DEMO) return DEMO_VERSOES;
+  const j = (await lerJson(API_VERSOES)) as { plataformas?: VersaoPlataforma[] } | null;
+  return Array.isArray(j?.plataformas) ? j.plataformas : [];
+}
+
+export async function lerPlanos(): Promise<Plano[]> {
+  if (DEMO) return DEMO_PLANOS;
+  const j = (await lerJson(API_PLANOS)) as { planos?: Plano[] } | null;
+  return Array.isArray(j?.planos) ? j.planos : [];
+}
