@@ -1,7 +1,12 @@
 "use client";
-import type { ReactNode } from "react";
-import { WA } from "@/config/site";
+import { createContext, useContext, type ReactNode } from "react";
 import { toast } from "@/components/Toast";
+
+/** Link do WhatsApp montado a partir de contato.whatsapp + contato.mensagem da rota /api/publico/site. */
+const WaCtx = createContext("");
+export function ContatoWa({ href, children }: { href: string; children: ReactNode }) {
+  return <WaCtx.Provider value={href}>{children}</WaCtx.Provider>;
+}
 
 /** Rola suave até a seção, com 70 px de folga para o menu fixo (como o protótipo). */
 export function irPara(id: string) {
@@ -28,9 +33,10 @@ export function IrPara({ id, base = "", className, children }: { id: string; bas
 
 /** Abre o WhatsApp numa nova aba e mostra "Abrindo WhatsApp…" (como o protótipo). */
 export function WaLink({ className, html, label, children }: { className?: string; html?: string; label?: string; children?: ReactNode }) {
+  const href = useContext(WaCtx);
   return (
     <a
-      href={WA}
+      href={href}
       target="_blank"
       rel="noopener noreferrer"
       className={className}

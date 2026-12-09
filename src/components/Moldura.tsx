@@ -1,7 +1,10 @@
+import type { ReactNode } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { IrPara, WaLink } from "@/components/Acoes";
+import { ContatoWa, IrPara, WaLink } from "@/components/Acoes";
 import Toast from "@/components/Toast";
+import type { Conteudo } from "@/conteudo/tipos";
+import { html, linkWhatsApp } from "@/conteudo/texto";
 import { waIc } from "@/lib/arte";
 
 /** Menu fixo (.snav), igual ao protótipo. Em outras páginas os links levam de volta para a página inicial. */
@@ -22,11 +25,11 @@ export function Menu({ planos, base = "" }: { planos: boolean; base?: string }) 
   );
 }
 
-export function Rodape() {
+export function Rodape({ aviso }: { aviso: string }) {
   return (
     <footer className="sfoot">
       <Image className="logo" src="/logo.png" alt="VNEXUS TV" width={96} height={60} sizes="96px" />
-      <p>O VNEXUS TV é um reprodutor de mídia. Não fornece, hospeda ou comercializa canais, filmes, séries ou listas IPTV. Todo o conteúdo exibido vem das listas adicionadas pelo próprio usuário, que é responsável por ter direito de acesso a elas.</p>
+      <p {...html(aviso)} />
       <div className="sf-l">
         <Link href="/termos">Termos de uso</Link>
         <Link href="/privacidade">Política de privacidade</Link>
@@ -37,11 +40,17 @@ export function Rodape() {
   );
 }
 
-export function Flutuantes() {
+/** Página do site: fundo .spage, menu, rodapé, WhatsApp flutuante e aviso (.toast). */
+export function Pagina({ c, planos, base, children }: { c: Conteudo; planos: boolean; base?: string; children: ReactNode }) {
   return (
-    <>
-      <WaLink className="wa-float" label="Falar no WhatsApp" html={waIc} />
-      <Toast />
-    </>
+    <ContatoWa href={linkWhatsApp(c.contato.whatsapp, c.contato.mensagem)}>
+      <div className="spage">
+        <Menu planos={planos} base={base} />
+        {children}
+        <Rodape aviso={c.secoes.rodape.aviso_legal} />
+        <WaLink className="wa-float" label="Falar no WhatsApp" html={waIc} />
+        <Toast />
+      </div>
+    </ContatoWa>
   );
 }

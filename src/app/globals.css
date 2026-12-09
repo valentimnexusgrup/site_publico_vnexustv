@@ -174,7 +174,11 @@ a.sbtn.pri{color:#fff}a.sbtn.wa{color:#04210f}
 .vx-meta details{margin-top:6px}
 .vx-meta summary{cursor:pointer}
 .vx-meta details p{margin-top:6px;white-space:pre-line;color:#c4bed9}
-.vx-step-img{display:block;width:100%;height:auto;border-radius:12px;margin-top:10px}
+/* real: negrito dos textos do painel vem como <strong>; mesma cor do <b> do protótipo */
+.dsteps p strong{color:#fff}
+.vx-doc p strong{color:#fff}
+/* real (fora do protótipo): vídeo sem capítulos ocupa a largura toda, como no celular */
+.tvid.vx-tvid-1{grid-template-columns:1fr}
 /* real: vídeo dentro do .tv-screen */
 .vx-player{position:absolute;inset:0;z-index:4;width:100%;height:100%;border:0;background:#000}
 /* real: badges oficiais das lojas */
