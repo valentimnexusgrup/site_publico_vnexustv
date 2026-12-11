@@ -83,7 +83,7 @@ export async function montarCartoes(versoes: VersaoPlataforma[], c: Conteudo): P
         // O APK é universal: o mesmo código do Downloader serve à Android TV, à TV Box e ao Fire Stick.
         const endereco = d.k === "fire" ? c.downloader.endereco.replace(/^https?:\/\//, "") : `${SITE_HOST}/baixar/android`;
         cp.codigo = c.downloader.codigo
-          ? { rotulo: "Código VNEXUS no Downloader", valor: c.downloader.codigo, nota: "código definido na publicação", url: false }
+          ? { rotulo: "Código VNEXUS no Downloader", valor: c.downloader.codigo, nota: "digite este código no app Downloader", url: false }
           : { rotulo: "Endereço no Downloader", valor: endereco, nota: "digite este endereço no app Downloader", url: true };
       }
       cp.botoes = formasValidas.map((f): Botao => {
