@@ -1,6 +1,6 @@
 import "server-only";
 import QRCode from "qrcode";
-import { BADGES, SITE_HOST, SITE_URL } from "@/config/site";
+import { BADGES, SITE_HOST, SITE_URL, type Cartao } from "@/config/site";
 import type { Conteudo } from "@/conteudo/tipos";
 import { negrito } from "@/conteudo/texto";
 import type { Plataforma, VersaoPlataforma } from "@/lib/api";
@@ -45,18 +45,38 @@ export function dataBR(iso: string | null) {
   return d.toLocaleDateString("pt-BR", { timeZone: "America/Sao_Paulo", day: "2-digit", month: "2-digit", year: "numeric" });
 }
 
-export async function montarCartoes(versoes: VersaoPlataforma[], c: Conteudo): Promise<CartaoPronto[]> {
-  const porPlat = new Map<Plataforma, VersaoPlataforma>(versoes.map((v) => [v.plataforma, v]));
-  const qrCache = new Map<string, string>();
+/** Cartões da reserva (rota /versoes sem nenhuma resposta boa): os 4 que instalam o APK Android. */
+const RESERVA: Cartao[] = ["androidtv", "tvbox", "fire", "android"];
 
-  return Promise.all(
+/**
+ * Monta só os cartões que o cliente consegue instalar (decisão de 15/12/2026, fora do protótipo).
+ * versoes = null → reserva com os 4 cartões Android e o link fixo /baixar/{android|firetv}, sem versão, tamanho, data nem SHA-256.
+ */
+export async function montarCartoes(versoes: VersaoPlataforma[] | null, c: Conteudo): Promise<CartaoPronto[]> {
+  const reserva = versoes === null;
+  const porPlat = new Map<Plataforma, VersaoPlataforma>((versoes || []).map((v) => [v.plataforma, v]));
+  const qrCache = new Map<string, string>();
+  const qr = async (url: string) => {
+    if (!qrCache.has(url)) {
+      qrCache.set(url, await QRCode.toString(url, { type: "svg", margin: 0, errorCorrectionLevel: "M", color: { dark: "#0b0914", light: "#ffffff" } }));
+    }
+    return qrCache.get(url)!;
+  };
+  const codigoDe = (d: (typeof DEVS)[number]) => {
+    const endereco = d.k === "fire" ? c.downloader.endereco.replace(/^https?:\/\//, "") : `${SITE_HOST}/baixar/android`;
+    return c.downloader.codigo
+      ? { rotulo: "Código VNEXUS no Downloader", valor: c.downloader.codigo, nota: "digite este código no app Downloader", url: false }
+      : { rotulo: "Endereço no Downloader", valor: endereco, nota: "digite este endereço no app Downloader", url: true };
+  };
+
+  const todos = await Promise.all(
     DEVS.map(async (d, idx) => {
       const a = c.aparelhos[d.k];
       const p = d.plataforma ? porPlat.get(d.plataforma) : undefined;
       const formasValidas = (p?.formas || []).filter((f) =>
         d.k === "firenew" ? f.tipo === "loja_oficial" && !!f.url : f.tipo === "arquivo" ? !!p?.disponivel : !!f.url,
       );
-      const ok = !!p && (d.k === "firenew" ? formasValidas.length > 0 : p.disponivel || p.formas.some((f) => f.tipo !== "arquivo" && !!f.url));
+      const ok = reserva ? RESERVA.includes(d.k) : !!p && (d.k === "firenew" ? formasValidas.length > 0 : p.disponivel || p.formas.some((f) => f.tipo !== "arquivo" && !!f.url));
 
       // Capítulos: passo (1, 2, …) → segundo de início
       const inicio = a.passos.map((_, i) => a.capitulos.find((x) => x.passo === i + 1)?.inicio ?? null);
@@ -75,17 +95,19 @@ export async function montarCartoes(versoes: VersaoPlataforma[], c: Conteudo): P
         inicio,
         botoes: [],
       };
+      if (reserva && ok) {
+        const plat = d.plataforma!;
+        if (d.code) cp.codigo = codigoDe(d);
+        cp.botoes = [{ tipo: "arquivo", texto: "Baixar APK", extra: "", href: `/baixar/${plat}` }];
+        cp.qrSvg = await qr(`${SITE_URL}/baixar/${plat}`);
+        return cp;
+      }
       if (!ok || !p) return cp;
 
       const temArquivo = formasValidas.some((f) => f.tipo === "arquivo");
       const plat = p.plataforma;
-      if (d.code && temArquivo) {
-        // O APK é universal: o mesmo código do Downloader serve à Android TV, à TV Box e ao Fire Stick.
-        const endereco = d.k === "fire" ? c.downloader.endereco.replace(/^https?:\/\//, "") : `${SITE_HOST}/baixar/android`;
-        cp.codigo = c.downloader.codigo
-          ? { rotulo: "Código VNEXUS no Downloader", valor: c.downloader.codigo, nota: "digite este código no app Downloader", url: false }
-          : { rotulo: "Endereço no Downloader", valor: endereco, nota: "digite este endereço no app Downloader", url: true };
-      }
+      // O APK é universal: o mesmo código do Downloader serve à Android TV, à TV Box e ao Fire Stick.
+      if (d.code && temArquivo) cp.codigo = codigoDe(d);
       cp.botoes = formasValidas.map((f): Botao => {
         if (f.tipo === "arquivo") {
           const extra = [p.versao ? `v${p.versao}` : "", mb(p.tamanho)].filter(Boolean).join(" · ");
@@ -99,14 +121,12 @@ export async function montarCartoes(versoes: VersaoPlataforma[], c: Conteudo): P
         return { tipo: "link", texto: f.rotulo, href: f.url! };
       });
       if (temArquivo) {
-        const url = `${SITE_URL}/baixar/${plat}`;
-        if (!qrCache.has(url)) {
-          qrCache.set(url, await QRCode.toString(url, { type: "svg", margin: 0, errorCorrectionLevel: "M", color: { dark: "#0b0914", light: "#ffffff" } }));
-        }
-        cp.qrSvg = qrCache.get(url);
+        cp.qrSvg = await qr(`${SITE_URL}/baixar/${plat}`);
         cp.meta = { data: dataBR(p.publicada_em), sha256: p.sha256, notas: p.notas };
       }
       return cp;
     }),
   );
+  // Cartão sem app não vai para a página (nem oculto por CSS).
+  return todos.filter((x) => x.ok);
 }

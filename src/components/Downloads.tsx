@@ -103,15 +103,18 @@ function Lateral({ d }: { d: CartaoPronto }) {
 }
 
 export default function Downloads({ cartoes, aviso }: { cartoes: CartaoPronto[]; aviso: string }) {
-  const [dev, setDev] = useState("fire");
+  // Abre no Fire TV Stick se ele estiver visível; senão, no primeiro cartão visível.
+  const [dev, setDev] = useState(() => (cartoes.some((x) => x.k === "fire") ? "fire" : cartoes[0]?.k));
   const [ch, setCh] = useState<number | null>(null);
   const [barraCh, setBarraCh] = useState<number | null>(null); // último passo com capítulo (anima a .tv-bar)
   const [tocando, setTocando] = useState<number | null>(null); // segundo em que o vídeo foi aberto
   const painel = useRef<HTMLDivElement>(null);
-  const d = cartoes.find((x) => x.k === dev)!;
+  // Se o selecionado sumir da lista, vale o primeiro visível.
+  const d = cartoes.find((x) => x.k === dev) ?? cartoes[0];
 
   // Passo ou capítulo: marca .on; se o passo tem capítulo, anima a .tv-bar e leva o vídeo a esse segundo.
   const passo = (i: number) => {
+    if (!d) return;
     setCh(i);
     const s = d.inicio[i];
     if (!d.youtube || s == null) return;
@@ -133,11 +136,13 @@ export default function Downloads({ cartoes, aviso }: { cartoes: CartaoPronto[];
     }
   };
 
+  if (!d) return null;
+
   return (
     <>
-      <div className="dgrid" role="tablist" aria-label="Aparelhos">
+      <div className="dgrid vx-dgrid" role="tablist" aria-label="Aparelhos">
         {cartoes.map((x) => (
-          <button key={x.k} role="tab" aria-selected={x.k === dev} className={`dcard ${x.k === dev ? "on" : ""}`} onClick={() => escolher(x.k)}>
+          <button key={x.k} role="tab" aria-selected={x.k === d.k} className={`dcard ${x.k === d.k ? "on" : ""}`} onClick={() => escolher(x.k)}>
             <span style={{ display: "contents" }} dangerouslySetInnerHTML={{ __html: x.icHtml }} />
             <b>{x.n}</b>
             <span>{x.s}</span>

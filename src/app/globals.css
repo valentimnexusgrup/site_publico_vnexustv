@@ -194,3 +194,8 @@ a.sbtn.pri{color:#fff}a.sbtn.wa{color:#04210f}
 .vx-doc a{color:var(--acc);text-decoration:underline}
 @media (max-width:700px){.vx-doc{padding:44px 18px}.vx-doc h1{font-size:24px}}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+
+/* Só os cartões com app (15/12/2026, fora do protótipo): linha centralizada, cartão com a largura de uma coluna da grade original (9 no computador, 3 no celular). */
+.dgrid.vx-dgrid{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}
+.vx-dgrid>.dcard{flex:0 0 calc((100% - 80px)/9)}
+@media (max-width:700px){.dgrid.vx-dgrid{gap:8px}.vx-dgrid>.dcard{flex-basis:calc((100% - 16px)/3)}}

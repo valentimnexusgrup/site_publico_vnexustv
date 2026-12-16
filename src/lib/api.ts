@@ -55,10 +55,25 @@ async function lerJson(url: string): Promise<unknown | null> {
   }
 }
 
-export async function lerVersoes(): Promise<VersaoPlataforma[]> {
+/**
+ * null = nenhuma resposta boa da rota (falha no build ou em desenvolvimento): o site usa a reserva dos 4 cartões Android.
+ * VX_API_VERSOES: só para testar localmente com uma resposta simulada (sem cache).
+ */
+export async function lerVersoes(): Promise<VersaoPlataforma[] | null> {
+  const teste = process.env.VX_API_VERSOES;
+  if (teste) {
+    try {
+      const r = await fetch(teste, { cache: "no-store" });
+      if (!r.ok) return null;
+      const j = (await r.json()) as { plataformas?: VersaoPlataforma[] };
+      return Array.isArray(j?.plataformas) ? j.plataformas : null;
+    } catch {
+      return null;
+    }
+  }
   if (DEMO) return DEMO_VERSOES;
   const j = (await lerJson(API_VERSOES)) as { plataformas?: VersaoPlataforma[] } | null;
-  return Array.isArray(j?.plataformas) ? j.plataformas : [];
+  return Array.isArray(j?.plataformas) ? j.plataformas : null;
 }
 
 export async function lerPlanos(): Promise<Plano[]> {
