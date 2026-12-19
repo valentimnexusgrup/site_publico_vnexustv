@@ -2,7 +2,7 @@ import "server-only";
 import { API_PLANOS, API_VERSOES } from "@/config/site";
 import { DEMO_PLANOS, DEMO_VERSOES } from "@/demo/versoes";
 
-export type Plataforma = "android" | "firetv" | "webos" | "tizen" | "ios";
+export type Plataforma = "android" | "firetv" | "webos" | "tizen" | "ios" | "windows";
 export type TipoForma = "arquivo" | "loja_oficial" | "testflight" | "app_web" | "link_externo";
 
 export type Forma = {

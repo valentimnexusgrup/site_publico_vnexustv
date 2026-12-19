@@ -96,7 +96,7 @@ export async function montarCartoes(versoes: VersaoPlataforma[] | null, c: Conte
         botoes: [],
       };
       if (reserva && ok) {
-        const plat = d.plataforma!;
+        const plat = d.plataforma;
         if (d.code) cp.codigo = codigoDe(d);
         cp.botoes = [{ tipo: "arquivo", texto: "Baixar APK", extra: "", href: `/baixar/${plat}` }];
         cp.qrSvg = await qr(`${SITE_URL}/baixar/${plat}`);
@@ -111,17 +111,19 @@ export async function montarCartoes(versoes: VersaoPlataforma[] | null, c: Conte
       cp.botoes = formasValidas.map((f): Botao => {
         if (f.tipo === "arquivo") {
           const extra = [p.versao ? `v${p.versao}` : "", mb(p.tamanho)].filter(Boolean).join(" · ");
-          return { tipo: "arquivo", texto: f.rotulo || "Baixar APK", extra, href: `/baixar/${plat}` };
+          return { tipo: "arquivo", texto: f.rotulo || (plat === "windows" ? "Baixar instalador" : "Baixar APK"), extra, href: `/baixar/${plat}` };
         }
         if (f.tipo === "loja_oficial") {
           const loja = LOJA_POR_PLATAFORMA[plat];
           const src = BADGES[plat];
+          if (!loja) return { tipo: "link", texto: "Ver na loja", href: f.url! };
           return src ? { tipo: "badge", href: f.url!, src, alt: `Disponível na ${loja}` } : { tipo: "link", texto: `Ver na ${loja}`, href: f.url! };
         }
         return { tipo: "link", texto: f.rotulo, href: f.url! };
       });
       if (temArquivo) {
-        cp.qrSvg = await qr(`${SITE_URL}/baixar/${plat}`);
+        // Instalador do Windows é baixado no próprio computador: sem QR Code.
+        if (plat !== "windows") cp.qrSvg = await qr(`${SITE_URL}/baixar/${plat}`);
         cp.meta = { data: dataBR(p.publicada_em), sha256: p.sha256, notas: p.notas };
       }
       return cp;

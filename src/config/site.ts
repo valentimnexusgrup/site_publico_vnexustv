@@ -15,4 +15,4 @@ export type Cartao = "androidtv" | "tvbox" | "fire" | "firenew" | "lg" | "samsun
  * Badges oficiais das lojas (arquivos em public/badges/). Enquanto não houver o arquivo oficial,
  * o site mostra o botão de texto do protótipo ("Ver na Google Play", etc.).
  */
-export const BADGES: Partial<Record<"android" | "firetv" | "webos" | "tizen" | "ios", string>> = {};
+export const BADGES: Partial<Record<"android" | "firetv" | "webos" | "tizen" | "ios" | "windows", string>> = {};

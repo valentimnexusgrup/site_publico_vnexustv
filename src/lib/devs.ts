@@ -10,8 +10,8 @@ export type Dev = {
   m: string[];
   /** Mostra o bloco do Downloader (.dcode). */
   code?: boolean;
-  /** Plataforma do painel lida por este cartão (null = sempre "Em breve"). */
-  plataforma: Plataforma | null;
+  /** Plataforma do painel lida por este cartão: o cartão só aparece quando ela tem app (prompt 05). */
+  plataforma: Plataforma;
 };
 
 export const DEVS: Dev[] = [
@@ -23,10 +23,11 @@ export const DEVS: Dev[] = [
   { k: "samsung", ic: "live", m: ["Samsung Apps"], plataforma: "tizen" },
   { k: "android", ic: "phone", m: ["Google Play", "APK"], plataforma: "android" },
   { k: "iphone", ic: "phone", m: ["App Store"], plataforma: "ios" },
-  { k: "pc", ic: "grid", m: ["Instalador Windows"], plataforma: null },
+  { k: "pc", ic: "grid", m: ["Instalador Windows"], plataforma: "windows" },
 ];
 
-export const LOJA_POR_PLATAFORMA: Record<Plataforma, string> = {
+/** Nome da loja oficial por plataforma. Windows não tem loja: com `loja_oficial` o botão vira "Ver na loja". */
+export const LOJA_POR_PLATAFORMA: Partial<Record<Plataforma, string>> = {
   android: "Google Play",
   firetv: "Amazon Appstore",
   webos: "LG Content Store",
