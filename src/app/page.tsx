@@ -6,17 +6,16 @@ import Downloads from "@/components/Downloads";
 import Faq from "@/components/Faq";
 import { Pagina } from "@/components/Moldura";
 import { SITE_URL } from "@/config/site";
-import { lerConteudo } from "@/conteudo/ler";
 import { foneBR, html, negrito } from "@/conteudo/texto";
-import { lerPlanos, lerVersoes } from "@/lib/api";
 import { MOVIES, SERIES, art, waIc } from "@/lib/arte";
 import { montarCartoes } from "@/lib/montar";
+import { lerTudo } from "@/lib/tudo";
 
-// Revalida a cada 60 s (ISR): conteúdo, versões e planos novos aparecem em até 1 minuto.
+// O painel avisa a cada mudança (/api/atualizar). Os 60 s são a reserva, se um aviso se perder.
 export const revalidate = 60;
 
 export async function generateMetadata(): Promise<Metadata> {
-  const { seo } = await lerConteudo();
+  const { seo } = (await lerTudo()).conteudo;
   return {
     title: seo.titulo,
     description: seo.descricao,
@@ -33,14 +32,14 @@ export async function generateMetadata(): Promise<Metadata> {
 const brl = (v: number) => v.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
 
 export default async function Home() {
-  const [c, versoes, planos] = await Promise.all([lerConteudo(), lerVersoes(), lerPlanos()]);
+  const { conteudo: c, versoes, planos, revisao } = await lerTudo();
   const cartoes = await montarCartoes(versoes, c);
   const s = c.secoes;
   const temPlanos = planos.length > 0;
   const tvs = [MOVIES[7], SERIES[0], MOVIES[0], MOVIES[1], MOVIES[2], SERIES[2]].map((m) => art(m)).join("");
 
   return (
-    <Pagina c={c} planos={temPlanos}>
+    <Pagina c={c} planos={temPlanos} revisao={revisao}>
       <main>
         <section className="shero">
           <div className="sh-txt">

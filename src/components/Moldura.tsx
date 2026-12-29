@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { ContatoWa, IrPara, WaLink } from "@/components/Acoes";
+import AoVivo from "@/components/AoVivo";
 import Toast from "@/components/Toast";
 import type { Conteudo } from "@/conteudo/tipos";
 import { html, linkWhatsApp } from "@/conteudo/texto";
@@ -41,7 +42,7 @@ export function Rodape({ aviso }: { aviso: string }) {
 }
 
 /** Página do site: fundo .spage, menu, rodapé, WhatsApp flutuante e aviso (.toast). */
-export function Pagina({ c, planos, base, children }: { c: Conteudo; planos: boolean; base?: string; children: ReactNode }) {
+export function Pagina({ c, planos, base, revisao, children }: { c: Conteudo; planos: boolean; revisao: string; base?: string; children: ReactNode }) {
   return (
     <ContatoWa href={linkWhatsApp(c.contato.whatsapp, c.contato.mensagem)}>
       <div className="spage">
@@ -50,6 +51,7 @@ export function Pagina({ c, planos, base, children }: { c: Conteudo; planos: boo
         <Rodape aviso={c.secoes.rodape.aviso_legal} />
         <WaLink className="wa-float" label="Falar no WhatsApp" html={waIc} />
         <Toast />
+        <AoVivo revisao={revisao} />
       </div>
     </ContatoWa>
   );

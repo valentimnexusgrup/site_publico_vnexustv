@@ -1,5 +1,5 @@
 import "server-only";
-import { API_PLANOS, API_VERSOES } from "@/config/site";
+import { API_PLANOS, API_VERSOES, TAG_PAINEL } from "@/config/site";
 import { DEMO_PLANOS, DEMO_VERSOES } from "@/demo/versoes";
 
 export type Plataforma = "android" | "firetv" | "webos" | "tizen" | "ios" | "windows";
@@ -39,13 +39,14 @@ const DEMO = process.env.VX_DEMO === "1";
  * Durante o build (ou em desenvolvimento) uma falha vira "sem dados".
  * Em produção, uma falha na revalidação lança erro: o Next mantém a última página boa (ISR).
  */
-function falhaSegura(): boolean {
+export function falhaSegura(): boolean {
   return process.env.NEXT_PHASE === "phase-production-build" || process.env.NODE_ENV !== "production";
 }
 
 async function lerJson(url: string): Promise<unknown | null> {
   try {
-    const r = await fetch(url, { next: { revalidate: 60 } });
+    // ?t=: cada montagem lê o dado novo, sem parar no cache de 60 s do painel (o cache que vale é o da página).
+    const r = await fetch(`${url}?t=${Date.now()}`, { next: { revalidate: 60, tags: [TAG_PAINEL] } });
     if (r.status === 404) return null; // rota ainda não existe
     if (!r.ok) throw new Error(`HTTP ${r.status}`);
     return await r.json();

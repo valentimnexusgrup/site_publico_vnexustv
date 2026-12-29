@@ -1,7 +1,8 @@
 import "server-only";
 import { z } from "zod";
-import { API_SITE, SITE_HOST, type Cartao } from "@/config/site";
+import { API_SITE, SITE_HOST, TAG_PAINEL, type Cartao } from "@/config/site";
 import { PADRAO } from "@/conteudo/padrao";
+import { falhaSegura } from "@/lib/api";
 import type { Aparelho, Conteudo, TextoLegal } from "@/conteudo/tipos";
 
 // Validação tolerante: cada campo inválido vira "vazio" sozinho (e cai no padrão do protótipo). Campos desconhecidos são ignorados.
@@ -139,7 +140,10 @@ export function juntar(r: Rota | null): Conteudo {
   };
 }
 
-/** Lê /api/publico/site (revalida a cada 60 s). Qualquer falha → textos do protótipo; nunca quebra a página. */
+/**
+ * Lê /api/publico/site. No build ou em desenvolvimento, uma falha vira os textos do protótipo.
+ * Em produção, a falha lança erro: o Next mantém a última página boa (não troca os textos do painel pelos do protótipo).
+ */
 export async function lerConteudo(): Promise<Conteudo> {
   let bruto: unknown = null;
   try {
@@ -147,12 +151,15 @@ export async function lerConteudo(): Promise<Conteudo> {
       bruto = (await import("@/demo/site.json")).default;
     } else {
       const url = process.env.VX_API_SITE || API_SITE; // VX_API_SITE: só para testar falhas localmente
-      const r = await fetch(url, { next: { revalidate: 60 } });
-      if (r.ok) bruto = await r.json();
+      const r = await fetch(`${url}?t=${Date.now()}`, { next: { revalidate: 60, tags: [TAG_PAINEL] } });
+      if (!r.ok) throw new Error(`HTTP ${r.status}`);
+      bruto = await r.json();
     }
-  } catch {
+  } catch (e) {
+    if (!falhaSegura()) throw e;
     bruto = null;
   }
   const p = Rota.safeParse(bruto);
+  if (!p.success && !falhaSegura()) throw new Error("Resposta inválida de /api/publico/site");
   return juntar(p.success ? p.data : null);
 }
