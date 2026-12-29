@@ -199,3 +199,18 @@ a.sbtn.pri{color:#fff}a.sbtn.wa{color:#04210f}
 .dgrid.vx-dgrid{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}
 .vx-dgrid>.dcard{flex:0 0 calc((100% - 80px)/9)}
 @media (max-width:700px){.dgrid.vx-dgrid{gap:8px}.vx-dgrid>.dcard{flex-basis:calc((100% - 16px)/3)}}
+
+/* Planos (29/12/2026, fora do protótipo): linhas sempre centralizadas com qualquer quantidade. Cartão com a largura de uma das 3 colunas originais, sem ficar menor que 280px; 4 planos viram 2 + 2. */
+.splans.vx-splans{display:flex;flex-wrap:wrap;justify-content:center;row-gap:30px}
+.vx-splans>.splan{flex:0 0 max(280px,calc((100% - 36px)/3));max-width:100%;container-type:inline-size}
+.splans.vx-splans-4{max-width:648px}
+.vx-splans-4>.splan{flex-basis:max(280px,calc((100% - 18px)/2))}
+/* preço com muitos dígitos diminui só o necessário para caber no cartão (--n = quantidade de caracteres) */
+.vx-splans .pr{white-space:nowrap;line-height:45px;font-size:min(36px,calc(100cqi/(var(--n)*.75)))}
+@media (max-width:700px){.splans.vx-splans{row-gap:18px}.vx-splans>.splan{flex-basis:100%}}
+/* Botões de largura total (29/12/2026): o que não couber desce para a linha de baixo, dentro do botão. */
+.sbtn.full{flex-wrap:wrap;row-gap:3px;white-space:normal;overflow-wrap:anywhere;text-align:center}
+.sbtn.full small{white-space:nowrap}
+/* o conteúdo do painel nunca alarga a coluna além da tela */
+.dpanel>*,.dsteps li>div{min-width:0}
+.dsteps p{overflow-wrap:anywhere}

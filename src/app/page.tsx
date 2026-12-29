@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import type { CSSProperties } from "react";
 import Image from "next/image";
 import { IrPara, WaLink } from "@/components/Acoes";
 import Downloads from "@/components/Downloads";
@@ -94,12 +95,12 @@ export default async function Home() {
               <h2 {...html(s.planos.titulo)} />
               <p {...html(s.planos.texto)} />
             </div>
-            <div className="splans">
+            <div className={`splans vx-splans${planos.length === 4 ? " vx-splans-4" : ""}`}>
               {planos.map((p, i) => (
                 <div key={p.id} className={`splan ${i === 1 ? "hl" : ""}`}>
                   {i === 1 && <span className="best">Mais escolhido</span>}
                   <b>{p.nome}</b>
-                  <div className="pr">{brl(p.preco)}</div>
+                  <div className="pr" style={{ "--n": brl(p.preco).length } as CSSProperties}>{brl(p.preco)}</div>
                   <span>{p.dias} dias · {p.telas} {p.telas === 1 ? "tela" : "telas"}</span>
                   <ul>{s.planos.beneficios.map((b, j) => <li key={j} {...html(b)} />)}</ul>
                   <WaLink className={`sbtn ${i === 1 ? "pri" : "ghost"} full`} html={negrito(s.planos.botao)} />
