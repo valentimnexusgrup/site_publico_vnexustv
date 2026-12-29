@@ -214,3 +214,5 @@ a.sbtn.pri{color:#fff}a.sbtn.wa{color:#04210f}
 /* o conteúdo do painel nunca alarga a coluna além da tela */
 .dpanel>*,.dsteps li>div{min-width:0}
 .dsteps p{overflow-wrap:anywhere}
+/* selo "Mais escolhido": letra branca, como a do botão rosa (a regra .splan>span deixava cinza) */
+.splan>.best{color:#fff}
