@@ -1,7 +1,7 @@
 import { createPublicKey, verify } from "node:crypto";
 import { revalidateTag } from "next/cache";
 import { after } from "next/server";
-import { API_PLANOS, API_SITE, API_VERSOES, CHAVE_PUBLICA_AVISO, TAG_PAINEL } from "@/config/site";
+import { CHAVE_PUBLICA_AVISO, TAG_PAINEL } from "@/config/site";
 
 /**
  * Aviso do painel: "salvei uma mudança". O corpo é a hora (ms) e o cabeçalho traz a assinatura Ed25519.
@@ -25,15 +25,7 @@ export async function POST(req: Request) {
   const hora = (await req.text()).slice(0, 20);
   if (!assinaturaValida(hora, req.headers.get("x-assinatura"))) return Response.json({ erro: "Não autorizado" }, { status: 401 });
 
-  // Painel com problema: nada muda, fica o último conteúdo bom.
-  const boas = await Promise.all(
-    [API_SITE, API_PLANOS, API_VERSOES].map((u) =>
-      fetch(`${u}?t=${hora}-conferir`, { cache: "no-store", signal: AbortSignal.timeout(8000) }).then((r) => r.ok, () => false),
-    ),
-  );
-  if (boas.includes(false)) return Response.json({ erro: "Painel indisponível" }, { status: 503 });
-
-  // "max": enquanto a página nova é montada (ou se a montagem falhar), continua no ar a última boa.
+  // "max": enquanto a página nova é montada, continua no ar a última boa. Se o painel falhar, a montagem falha e ela fica.
   revalidateTag(TAG_PAINEL, "max");
   // Já monta as páginas novas, sem esperar a próxima visita.
   const origem = new URL(req.url).origin;
