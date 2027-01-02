@@ -216,3 +216,7 @@ a.sbtn.pri{color:#fff}a.sbtn.wa{color:#04210f}
 .dsteps p{overflow-wrap:anywhere}
 /* selo "Mais escolhido": letra branca, como a do botão rosa (a regra .splan>span deixava cinza) */
 .splan>.best{color:#fff}
+/* /controle (fora do protótipo, pedido do Eliel em 02/01/2027): título no estilo das seções */
+.vx-ctl h1{font-family:var(--font-unbounded),Unbounded,'Arial Black',sans-serif;font-size:34px;margin:14px 0 10px}
+.vx-ctl-b{text-align:center;margin-top:34px}.vx-ctl-b p{color:#b9b3d1;font-size:15px;margin-bottom:14px}
+@media (max-width:700px){.vx-ctl h1{font-size:24px}}
